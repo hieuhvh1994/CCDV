@@ -413,14 +413,15 @@ aside h2 .tgl{display:none}
   .hrow{gap:6px 8px}
   #bLessons{order:0;font-size:13px;padding:6px 10px}
   .topr{order:1;margin-left:auto}
-  .ver{display:none}
+  .ver{font-size:11px!important;padding:4px 8px!important}
   h1{order:2;font-size:14px;margin:2px 0 0}
   .hrow>.brk{order:3}
   .stat{order:4} .bar{order:5;flex-basis:100%}
   .bswitch{order:6;flex-wrap:wrap;gap:6px}
   .bswitch button{font-size:12px!important;padding:5px 8px!important;white-space:nowrap}
-  #bFilt{display:inline-block;order:7;margin-left:auto;font-size:12.5px;padding:6px 10px}
-  .filters{order:8;display:none}
+  #bFilt{display:inline-block;order:8;font-size:12.5px;padding:6px 10px}
+  .hrow>#bVi{order:7;margin-left:auto;font-size:12.5px;padding:6px 10px}
+  .filters{order:9;display:none}
   header.fopen .filters{display:grid}
   header.fopen #bFilt{background:var(--line)}
 }
@@ -1184,6 +1185,7 @@ document.addEventListener('keydown', e => {
 });
 
 const mobileQ = window.matchMedia('(max-width:860px)');
+(function(){ const mq = matchMedia('(max-width:600px)'); const place = () => { const b = $('bVi'), filt = $('bFilt'), shuf = $('bShuffle'); if(mq.matches){ if(b.parentNode !== filt.parentNode) filt.parentNode.insertBefore(b, filt); } else if(b.nextElementSibling !== shuf){ shuf.parentNode.insertBefore(b, shuf); } }; place(); mq.addEventListener('change', place); })();
 $('bFilt').addEventListener('click', () => document.querySelector('header').classList.toggle('fopen'));
 document.querySelectorAll('.filters select').forEach(el => el.addEventListener('change', () => { if(window.innerWidth<=600) document.querySelector('header').classList.remove('fopen'); }));
 function syncSideT(){ const c=$('side').classList.contains('collapsed'); $('sideT').textContent = c ? (lang==='en'?'Show grid ▾':'Hiện lưới ▾') : (lang==='en'?'Hide ▴':'Ẩn ▴'); }
