@@ -70,6 +70,7 @@ blockquote.lq{margin:8px 0 0;padding:6px 12px;border-left:3px solid var(--line);
 .ssbox .sbtn{width:auto;margin:0;padding:6px 9px;border-radius:8px;border:1px solid var(--line);border-left-width:1px;background:var(--card);color:var(--ink);font-size:13px;display:inline-block}
 .ssbox .scnt{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
 .ssbox .scnt span{flex:1}
+.ssbox .scnt[hidden]{display:none}
 .sres{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .sres .shead{font-size:12px;color:var(--muted)}
 .slist .sres button{--g:var(--accent);margin:0;padding:7px 10px;font-size:13px;border-left-width:1px;background:var(--card);border-color:var(--line)}
@@ -242,6 +243,19 @@ article.sread{border-top:5px solid hsl(var(--h,20) 55% 48%)}
 .sread .dbody h1{font-size:24px}
 .snav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
 @media(max-width:860px){.sgrid{grid-template-columns:1fr;padding:12px}.slist{position:static;max-height:240px}.sread{padding:16px}}
+.slist .ltgl{display:none}
+@media(max-width:860px){
+  .slist{max-height:none;overflow:visible;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;padding-right:10px}
+  .slist .ssbox{margin-bottom:8px}
+  .slist .pswitch{margin-bottom:8px}
+  .slist:not(.open)>button:not(.on):not(.ltgl),.slist:not(.open)>h2{display:none}
+  .slist:not(.open)>button.on{margin-bottom:8px}
+  .slist .ltgl{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;padding:8px 10px;border:1px dashed var(--line);border-left-width:1px;border-radius:8px;background:transparent;color:var(--accent);font-weight:600;font-size:13px;text-align:center}
+  .slist .ltgl .b,.slist.open .ltgl .a{display:none}
+  .slist.open .ltgl .b{display:inline}
+  .slist.open .ltgl{position:sticky;bottom:0;background:var(--card);border-style:solid;margin-top:4px}
+  .slist.open{max-height:70vh;overflow:auto}
+}
 
 .pswitch{display:flex;gap:6px;margin:0 0 12px}
 .slist .pswitch button{margin:0;text-align:center;border-left-width:1px;flex:1;font-weight:600;font-size:13px;background:var(--card);border-color:var(--line);--g:var(--accent)}
@@ -602,7 +616,7 @@ const UI = {
   hWhy:['Vì sao đáp án này đúng','Why this answer is correct'], hKnow:['Kiến thức cần nhớ','Key knowledge'], hMn:['Mẹo nhớ','Memory aid'], kwHas:['Đề có','Stem says'], kwThen:['thì chọn','→ choose'],
   hLes:['Bài học liên quan','Related lesson'], hTopic:['Chủ đề','Topic'], lesson:['Bài','Lesson'],
   confirmBtn:['Bấm lần nữa để xoá hết','Click again to clear all'], langBtn:['English','Tiếng Việt'],
-  lessons:['Danh sách bài học','Lessons'], prevL:['← Bài trước','← Previous lesson'], nextL:['Bài sau →','Next lesson →'],
+  lessons:['Danh sách bài học','Lessons'], lPick:['Chọn bài khác ▾','Choose another lesson ▾'], lHide:['Thu gọn danh sách ▴','Collapse list ▴'], prevL:['← Bài trước','← Previous lesson'], nextL:['Bài sau →','Next lesson →'],
   progNew:['Chương trình mới (v1.1)','New curriculum (v1.1)'], progOld:['Chương trình cũ','Old curriculum'], overview:['Tổng quan','Overview'],
   noEn:['Bản tiếng Anh của chương trình mới chưa có; nội dung hiện hiển thị bằng tiếng Việt.','The English version of the new curriculum is not available yet; the content is shown in Vietnamese.'],
   soon:['Nội dung chi tiết của bài này chưa được bổ sung vào file. Hiện chỉ có phần Tổng quan CCDV-F v1.1 (đã gồm cả 8 domain).','The detailed content of this lesson has not been added to the file yet. Only the CCDV-F v1.1 Overview (covering all 8 domains) is available.'],
@@ -722,6 +736,7 @@ function lessonBody(L){
   return h;
 }
 const HUE=[210,20,150,265,35,340,185,95];
+function lessonToggle(){ return `<button class="ltgl" type="button"><span class="a">${T('lPick')}</span><span class="b">${T('lHide')}</span></button>`; }
 function progSwitch(){ return `<div class="pswitch"><button data-prog="new" class="${prog==='new'?'on':''}">${T('progNew')}</button><button data-prog="old" class="${prog==='old'?'on':''}">${T('progOld')}</button></div>`; }
 const FLAG_VN='<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ff0" points="15,4 16.76,9.42 22.46,9.42 17.85,12.77 19.61,18.19 15,14.84 10.39,18.19 12.15,12.77 7.54,9.42 13.24,9.42"/></svg>';
 const FLAG_US='<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><g fill="#b22234"><rect width="30" height="1.54"/><rect y="3.08" width="30" height="1.54"/><rect y="6.15" width="30" height="1.54"/><rect y="9.23" width="30" height="1.54"/><rect y="12.3" width="30" height="1.54"/><rect y="15.38" width="30" height="1.54"/><rect y="18.46" width="30" height="1.54"/></g><rect width="12" height="10.8" fill="#3c3b6e"/></svg>';
@@ -758,7 +773,7 @@ function renderNew(secId){
     const hue = HUE[(di+1)%HUE.length];
     h += `<h2 class="dh">${esc(d.label)} · ${esc(d.name)}</h2>` + d.lessons.map(l => `<button data-nl="${esc(l.slug)}" style="--h:${hue}" class="${l.slug===curNew?'on':''}"><small>${T('lesson')} ${esc(l.task)}</small>${esc(l.title)}</button>`).join('');
   });
-  $('sList').innerHTML = h; mountSearch();
+  $('sList').innerHTML = h + lessonToggle(); $('sList').classList.remove('open'); mountSearch();
   const db = $('dBody'); db.className = 'dbody newc';
   const note = '';
   let hue = HUE[0];
@@ -937,7 +952,7 @@ function renderStudy(secId){
   const D = LESX(), slugs = Object.keys(D);
   if(!D[curSlug]) curSlug = slugs[0];
   const L = D[curSlug];
-  $('sList').innerHTML = progSwitch() + `<h2>${T('lessons')} (${slugs.length})</h2>` + slugs.map(s => `<button data-slug="${esc(s)}" style="--h:${HUE[+D[s].task.split('.')[0]%HUE.length]}" class="${s===curSlug?'on':''}"><small>${T('lesson')} ${esc(D[s].task)}</small>${esc(D[s].title)}</button>`).join(''); mountSearch();
+  $('sList').innerHTML = progSwitch() + `<h2>${T('lessons')} (${slugs.length})</h2>` + slugs.map(s => `<button data-slug="${esc(s)}" style="--h:${HUE[+D[s].task.split('.')[0]%HUE.length]}" class="${s===curSlug?'on':''}"><small>${T('lesson')} ${esc(D[s].task)}</small>${esc(D[s].title)}</button>`).join('') + lessonToggle(); $('sList').classList.remove('open'); mountSearch();
   const toc = L.sections.map(s => `<button data-sec="${esc(s.id)}">${esc(s.label)}</button>`).join('');
   document.querySelector('.sread').style.setProperty('--h', HUE[+L.task.split('.')[0]%HUE.length]);
   const body = lessonBody(L);
@@ -1150,6 +1165,7 @@ document.addEventListener('click', e => {
   const na = e.target.closest('a[data-nl]'); if(na){ e.preventDefault(); curNew = na.dataset.nl; prog = 'new'; return renderStudy(); }
   if(!t) return;
   const q = view[cur];
+  if(t.classList.contains('ltgl')){ const sl = $('sList'); sl.classList.toggle('open'); if(!sl.classList.contains('open')) sl.scrollIntoView({block:'nearest'}); return; }
   if(t.dataset.prog){ prog = t.dataset.prog; try{localStorage.setItem('ccdv-prog',prog);}catch(e){} return renderStudy(); }
   if(t.dataset.nl){ curNew = t.dataset.nl; prog = 'new'; return renderStudy(); }
   if(t.classList.contains('lesbtn')) return openLesson(t.dataset.slug, t.dataset.sec);
