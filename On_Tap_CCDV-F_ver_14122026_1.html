@@ -1161,7 +1161,6 @@ document.addEventListener('click', e => {
     case 'bClear': {
       const n = clearCount();
       if(!n){ clearTimeout(clearTimer); syncClear(T('clrNone')); clearTimer = setTimeout(disarmClear, 1800); return; }
-      if(!clearArm){ clearArm = 1; syncClear(); clearTimeout(clearTimer); clearTimer = setTimeout(disarmClear, 4000); return; }
       view.forEach(x => { delete store.a[x.qid]; delete pending[x.qid]; });
       save(); disarmClear(); applyFilters(); window.scrollTo({top:0}); return;
     }
