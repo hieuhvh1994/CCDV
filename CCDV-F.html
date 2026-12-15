@@ -434,6 +434,7 @@ aside h2 .tgl{display:none}
   header.fopen .filters{display:grid}
   header.fopen #bFilt{background:var(--line)}
 }
+@media(max-width:340px){.bswitch button em{display:none}}
 </style>
 </head>
 <body>
@@ -582,7 +583,7 @@ try{ lang = localStorage.getItem('ccdv-lang')==='en' ? 'en' : 'vi'; }catch(e){}
 const UI = {
   title:['Ôn tập CCDV-F Claude Certified Developer – Foundations','CCDV-F Practice: Claude Certified Developer – Foundations'], done:['Đã làm','Done'], ok:['Đúng','Correct'], bad:['Sai','Wrong'],
   sAll:['Tất cả','All'], sTodo:['Chưa làm','Not done'], sBad2:['Làm sai','Incorrect'], sOk2:['Làm đúng','Correct'], sFlag:['Đã đánh dấu','Flagged'], lflag:['Đánh dấu','Flagged'],
-  bankNew:['Bộ đề mới (v1.1)','New question bank (v1.1)'], bankOld:['Bộ đề cũ','Old question bank'], hCase:['Tình huống','Scenario'], hQuote:['Trích bài học','From the lesson'],
+  bankNew:['Bộ đề mới (v1.1)','New bank (v1.1)'], bankOld:['Bộ đề cũ','Old bank'], hCase:['Tình huống','Scenario'], hQuote:['Trích bài học','From the lesson'],
   allLes:['Mọi bài học (CT mới)','All lessons (new curriculum)'], hNewLes:['Bài học liên quan (chương trình mới)','Related lesson (new curriculum)'],
   allDom:['Mọi chủ đề','All domains'], allSet:['Mọi bộ đề','All sets'], set:['Bộ','Set'],
   searchPh:['Tìm trong bài học…','Search lessons…'], sRes:['{n} kết quả · {m} bài','{n} matches · {m} lessons'], sNone:['Không tìm thấy','No results'], sThis:['Trong bài này: {i}/{n}','On this page: {i}/{n}'], jumpTables:['Nhảy tới bảng:','Jump to table:'], sClear:['Xoá','Clear'],
