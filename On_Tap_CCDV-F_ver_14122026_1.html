@@ -222,7 +222,7 @@ mark{background:rgba(224,128,90,.35);color:inherit;border-radius:3px;padding:0 2
 @media(max-width:1180px){.bar{margin-right:0}.topr{position:static;margin-left:auto}}
 #study{display:none}
 body.studying #study{display:block}
-body.studying .wrap,body.studying .foot,body.studying .stat,body.studying .bar,body.studying .brk,body.studying .qf,body.studying #bShuffle,body.studying #bReset,body.studying #bVi{display:none}
+body.studying .wrap,body.studying .foot,body.studying .stat,body.studying .bar,body.studying .brk,body.studying .qf,body.studying #bShuffle,body.studying #bReset,body.studying #bClear,body.studying #bVi{display:none}
 .sgrid{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
 .slist{position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;padding-right:4px}
 .slist h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
@@ -389,7 +389,7 @@ aside h2 .tgl{display:none}
   .filters select{width:100%;max-width:none!important;font-size:14px;padding:7px 8px;min-width:0}
   #fDomain,#fLesson{grid-column:1/-1}
   .filters .btn{font-size:13px;padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #bReset{grid-column:1/-1}
+  #bReset,#bClear{grid-column:1/-1}
   .wrap{padding:10px;gap:10px}
   aside{padding:10px 12px;border-radius:10px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
@@ -450,6 +450,7 @@ aside h2 .tgl{display:none}
       </select>
       <button class="btn" id="bVi" title="Hiện bản dịch tiếng Việt của câu hỏi và đáp án">Dịch câu hỏi sang tiếng Việt</button>
       <button class="btn" id="bShuffle" title="Xáo trộn thứ tự câu hỏi">Xáo câu</button>
+      <button class="btn ghost" id="bClear" title="Xoá đáp án đã chọn của các câu trong bộ lọc hiện tại">Xoá đáp án đang lọc</button>
       <button class="btn ghost" id="bReset" title="Xoá toàn bộ kết quả">Làm lại tất cả</button>
     </div>
   </div>
@@ -574,7 +575,7 @@ const UI = {
   allDom:['Mọi chủ đề','All domains'], allSet:['Mọi bộ đề','All sets'], set:['Bộ','Set'],
   searchPh:['Tìm trong bài học…','Search lessons…'], sRes:['{n} kết quả · {m} bài','{n} matches · {m} lessons'], sNone:['Không tìm thấy','No results'], sThis:['Trong bài này: {i}/{n}','On this page: {i}/{n}'], jumpTables:['Nhảy tới bảng:','Jump to table:'], sClear:['Xoá','Clear'],
   notice:['⚠ Lưu ý thi','⚠ Exam notice'], study:['Học kiến thức','Study'], back:['Trắc nghiệm','Quiz'],
-  shuffle:['Xáo câu','Shuffle'], ordered:['Theo thứ tự','In order'], reset:['Làm lại tất cả','Reset all'],
+  shuffle:['Xáo câu','Shuffle'], ordered:['Theo thứ tự','In order'], reset:['Làm lại tất cả','Reset all'], clr:['Xoá đáp án đang lọc','Clear filtered answers'], clrTitle:['Xoá đáp án đã chọn của các câu trong bộ lọc hiện tại','Clear selected answers for questions in the current filter'], clrConfirm:['Bấm lần nữa để xoá {n} câu','Click again to clear {n}'], clrNone:['Chưa có đáp án để xoá','No answers to clear'],
   vi:['Dịch câu hỏi sang tiếng Việt','Translate questions to Vietnamese'], viOn:['✓ Dịch câu hỏi sang tiếng Việt','✓ Translate questions to Vietnamese'], viTitle:['Hiện bản dịch tiếng Việt của câu hỏi và đáp án','Show the Vietnamese translation of questions and options'],
   shTitle:['Xáo trộn thứ tự câu hỏi','Shuffle question order'], rsTitle:['Xoá toàn bộ kết quả','Clear all results'],
   collapse:['Thu gọn','Collapse'], expand:['Mở rộng','Expand'], nClose:['Đóng ✕','Close ✕'],
@@ -696,6 +697,10 @@ function lessonHtml(l){
 
 function setNotice(on){ $('notice').classList.toggle('open',on); $('notice').setAttribute('aria-hidden',on?'false':'true'); document.body.style.overflow=on?'hidden':''; if(on) $('notice').scrollTop=0; }
 let resetArm = 0;
+let clearArm = 0, clearTimer = null;
+function clearCount(){ return view.filter(q => store.a[q.qid] || (pending[q.qid]||[]).length).length; }
+function syncClear(msg){ const b = $('bClear'); if(!b) return; b.classList.toggle('danger', !!clearArm); b.textContent = msg || (clearArm ? T('clrConfirm',{n:clearCount()}) : T('clr')); b.title = T('clrTitle'); }
+function disarmClear(){ clearArm = 0; clearTimeout(clearTimer); syncClear(); }
 let studyOn = false, curSlug = null, quizY = 0;
 function lessonBody(L){
   let h = L.intro + L.sections.map(s => `<section class="lsec" id="L-${esc(s.id)}"><h2>${esc(s.label)}</h2>${s.html}</section>`).join('');
@@ -964,6 +969,7 @@ function syncLang(){
   $('bLang').innerHTML = (lang==='en'?FLAG_VN:FLAG_US); $('bLang').setAttribute('aria-label',T('langBtn')); $('bLang').title=T('langBtn');
   $('bShuffle').textContent = shuffled ? T('ordered') : T('shuffle'); $('bShuffle').title = T('shTitle');
   $('bReset').classList.toggle('danger',!!resetArm); $('bReset').textContent = resetArm ? T('confirmBtn') : T('reset'); $('bReset').title = T('rsTitle');
+  syncClear();
   $('nClose').textContent = T('nClose'); $('tFoot').textContent = T('foot');
   $('nBody').innerHTML = lang==='en' ? NOTICE_EN : NOTICE_VI;
   syncVi();
@@ -1152,10 +1158,17 @@ document.addEventListener('click', e => {
     case 'bRetry': delete store.a[q.qid]; delete pending[q.qid]; save(); return render();
     case 'bStar': if(store.f[q.qid]) delete store.f[q.qid]; else store.f[q.qid]=1; save(); return render();
     case 'bShuffle': shuffled = !shuffled; t.textContent = shuffled?T('ordered'):T('shuffle'); return applyFilters();
+    case 'bClear': {
+      const n = clearCount();
+      if(!n){ clearTimeout(clearTimer); syncClear(T('clrNone')); clearTimer = setTimeout(disarmClear, 1800); return; }
+      if(!clearArm){ clearArm = 1; syncClear(); clearTimeout(clearTimer); clearTimer = setTimeout(disarmClear, 4000); return; }
+      view.forEach(x => { delete store.a[x.qid]; delete pending[x.qid]; });
+      save(); disarmClear(); applyFilters(); window.scrollTo({top:0}); return;
+    }
     case 'bReset': store={a:{},f:{}}; pending={}; save(); shuffled=false; ['fDomain','fLesson','fSet','fStatus'].forEach(id=>{$(id).value='all';}); if(studyOn) hideStudy(); syncLang(); applyFilters(); window.scrollTo({top:0}); return;
   }
 });
-['fDomain','fLesson','fSet','fStatus'].forEach(id => $(id).addEventListener('change', () => applyFilters()));
+['fDomain','fLesson','fSet','fStatus'].forEach(id => $(id).addEventListener('change', () => { disarmClear(); applyFilters(); }));
 
 document.addEventListener('keydown', e => {
   if($('notice').classList.contains('open')){ if(e.key==='Escape') setNotice(false); return; }
