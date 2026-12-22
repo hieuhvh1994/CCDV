@@ -597,7 +597,7 @@ aside h2 .tgl{display:none}
 const ALL_OLD = JSON.parse(document.getElementById('data').textContent);
 const ALL_NEW = JSON.parse(document.getElementById('data2').textContent);
 let bank = 'new';
-try{ bank = localStorage.getItem('ccdv-bank')==='old' ? 'old' : 'new'; }catch(e){}
+bank = 'new'; // luôn mở bộ đề mới khi vào trang
 let ALL = bank==='new' ? ALL_NEW : ALL_OLD;
 const KEY = 'ccdv-quiz-v1';
 let store = {a:{}, f:{}};
