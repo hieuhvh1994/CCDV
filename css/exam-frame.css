@@ -493,7 +493,9 @@ body:not(.studying) .hrow .filters { display: contents; }
 [data-cvd=mono], [data-cvd=mono] :is(#main, .questions-panel) { --ok: #111; --ok-bg: #dcdcdc; --bad: #595959; --bad-bg: #fff; --kw: #000; --warn: #333; --warn-bg: #f3f3f3; }
 :root[data-cvd=mono][data-theme=dark] { --ok: #f5f5f5; --ok-bg: #3d3d3d; --bad: #b8b8b8; --bad-bg: #141414; --warn: #ddd; --warn-bg: #262626; }
 @media (prefers-color-scheme: dark) { :root[data-cvd=mono]:not([data-theme=light]) { --ok: #f5f5f5; --ok-bg: #3d3d3d; --bad: #b8b8b8; --bad-bg: #141414; --warn: #ddd; --warn-bg: #262626; } }
-:root[data-cvd=mono], :root[data-cvd=mono] .questions-panel { filter: grayscale(1); }
+/* Không đặt filter lên :root: một số trình duyệt di động sẽ đặt sai vị trí hộp thoại và phần tử cố định */
+:root[data-cvd=mono] body > * { filter: grayscale(1); }
+:root[data-cvd=mono] body > .exams { position: relative; z-index: 12; }
 [data-cvd=mono] #main .orow .opt.right { border-style: solid; box-shadow: inset 0 0 0 1px var(--ok); }
 [data-cvd=mono] #main .orow .opt.right .ot { font-weight: 700; }
 [data-cvd=mono] #main .orow .opt.wrong { border-style: dashed; }
