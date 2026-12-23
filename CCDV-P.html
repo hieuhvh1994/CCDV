@@ -527,7 +527,7 @@ aside h2 .tgl{display:none}
 #main .orow .opt.right .k,#main .orow .opt.wrong .k{background:none;color:var(--qx)}
 #main .strike{flex:none;border:0;background:none;color:var(--qk);font:11px Arial,Helvetica,sans-serif;text-decoration:line-through;padding:9px 6px;cursor:pointer;border-radius:3px}
 #main .strike:hover{color:var(--qx);background:color-mix(in srgb,var(--qx) 8%,transparent)}
-#main .orow.struck .otext,#main .orow.struck .k{text-decoration:line-through;opacity:.5}
+#main .orow.struck .ot,#main .orow.struck .otext>.vi,#main .orow.struck .k{text-decoration:line-through;opacity:.5}
 #main .orow.struck .strike{color:var(--qsel)}
 @media(min-width:1024px){#main .qL{border-right:3px solid var(--qd)}#main .qL .case>b{display:none}}
 #main .nav{align-items:center;font-family:Arial,Helvetica,sans-serif}
@@ -642,7 +642,7 @@ aside h2 .tgl{display:none}
   </aside>
   <main id="main"></main>
 </div>
-<div class="foot"><span id="tFoot">Phím tắt: ← → chuyển câu · A–F chọn đáp án · Enter kiểm tra / câu tiếp theo. Tiến độ tự lưu trong trình duyệt.</span><span class="fver">Version 23122026_2</span></div>
+<div class="foot"><span id="tFoot">Phím tắt: ← → chuyển câu · A–F chọn đáp án · Enter kiểm tra / câu tiếp theo. Tiến độ tự lưu trong trình duyệt.</span><span class="fver">Version 23122026_3</span></div>
 <section id="study" aria-label="Học kiến thức"><div class="sgrid"><nav class="slist" id="sList"></nav><article class="sread"><div class="dbody" id="dBody"></div><div class="snav" id="sNav"></div></article></div></section>
 
 <div class="nmodal" id="notice" aria-hidden="true"><div class="npanel" role="dialog" aria-label="Lưu ý quan trọng">
@@ -1193,7 +1193,7 @@ function renderQuestion(){
       else if(!isAns && wrongMap[o.key]) why = `<span class="why">${fmt(wrongMap[o.key])}</span>`;
     } else if(sel.includes(o.key)) cls += ' sel';
     const struck = (store.x&&store.x[q.qid]||[]).includes(o.key);
-    return `<div class="orow${struck?' struck':''}"><button class="${cls}" data-k="${o.key}" ${checked?'disabled':''}><span class="rd"></span><span class="k">${o.key}.</span><span class="otext">${fmt(o.text)}${viOn&&q.vi?`<span class="vi">${fmt(q.vi.options[o.key]||'')}</span>`:''}${why}</span></button><button class="strike" type="button" data-sk="${o.key}" title="${T('strike')}" aria-label="${T('strike')} ${o.key}" aria-pressed="${struck}">ab</button></div>`;
+    return `<div class="orow${struck?' struck':''}"><button class="${cls}" data-k="${o.key}" ${checked?'disabled':''}><span class="rd"></span><span class="k">${o.key}.</span><span class="otext"><span class="ot">${fmt(o.text)}</span>${viOn&&q.vi?`<span class="vi">${fmt(q.vi.options[o.key]||'')}</span>`:''}${why}</span></button><button class="strike" type="button" data-sk="${o.key}" title="${T('strike')}" aria-label="${T('strike')} ${o.key}" aria-pressed="${struck}">ab</button></div>`;
   }).join('');
 
   let panel = '';
@@ -1290,13 +1290,26 @@ function highlightKw(q, checked){
 }
 function render(){ renderStats(); renderGrid(); renderQuestion(); }
 
+// vẽ lại câu đang mở mà không làm trang nhảy: khoá chiều cao khi thay nội dung, rồi trả lại vị trí cuộn
+function keepScroll(draw){
+  const main = $('main'), x = window.scrollX, y = window.scrollY;
+  const until = performance.now()+250, id = keepScroll.id = (keepScroll.id||0)+1; // quá hạn hoặc người dùng đã chạm/cuộn thì thôi
+  const restore = () => { if(id===keepScroll.id && performance.now()<until && Math.abs(window.scrollY-y)>1) window.scrollTo({left:x, top:y, behavior:'instant'}); };
+  main.style.minHeight = main.offsetHeight+'px';
+  draw();
+  restore();
+  // trình duyệt điện thoại có thể dàn trang lại muộn: chỉ mở khoá chiều cao sau khi đã vẽ xong
+  requestAnimationFrame(() => { restore(); requestAnimationFrame(() => { if(id===keepScroll.id) main.style.minHeight = ''; restore(); }); });
+}
+['touchstart','wheel','pointerdown','keydown'].forEach(ev => window.addEventListener(ev, () => { if(keepScroll.id){ keepScroll.id++; $('main').style.minHeight = ''; } }, {passive:true, capture:true}));
+
 function check(q){
   const sel = pending[q.qid] || [];
   const ans = q.answer;
   const ok = sel.length===ans.length && ans.every(k => sel.includes(k));
   store.a[q.qid] = {sel:[...sel], ok};
   delete pending[q.qid];
-  save(); render();
+  save(); keepScroll(render);
 }
 
 function pick(k){
@@ -1307,7 +1320,7 @@ function pick(k){
     const s = pending[q.qid] = pending[q.qid] || [];
     const i = s.indexOf(k);
     if(i>=0) s.splice(i,1); else if(s.length<need) s.push(k); else return;
-    renderQuestion();
+    keepScroll(renderQuestion);
   } else {
     pending[q.qid] = [k];
     check(q);
@@ -1317,6 +1330,7 @@ function pick(k){
 function go(d){
   const n = cur+d;
   if(n<0 || n>=view.length) return;
+  keepScroll.id = (keepScroll.id||0)+1; $('main').style.minHeight = '';
   cur = n; render();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1349,17 +1363,17 @@ document.addEventListener('click', e => {
   if(t.id==='nClose') return setNotice(false);
   if(t.id==='bVi'){ viOn=!viOn; try{localStorage.setItem('ccdvp-vi',viOn?'1':'0');}catch(e){} syncVi(); return renderQuestion(); }
   if(t.id==='bLessons') return studyOn ? hideStudy() : showStudy();
-  if(t.id==='bCmt'){ const q=view[cur]; if(!q) return; const c=store.c||(store.c={}); if(c[q.qid]) delete c[q.qid]; else c[q.qid]=1; save(); return renderQuestion(); }
-  if(t.classList.contains('strike')){ const q=view[cur]; if(!q) return; const x=store.x||(store.x={}); const s=new Set(x[q.qid]||[]); const k=t.dataset.sk; if(s.has(k)) s.delete(k); else s.add(k); if(s.size) x[q.qid]=[...s]; else delete x[q.qid]; save(); return renderQuestion(); }
+  if(t.id==='bCmt'){ const q=view[cur]; if(!q) return; const c=store.c||(store.c={}); if(c[q.qid]) delete c[q.qid]; else c[q.qid]=1; save(); return keepScroll(renderQuestion); }
+  if(t.classList.contains('strike')){ const q=view[cur]; if(!q) return; const x=store.x||(store.x={}); const s=new Set(x[q.qid]||[]); const k=t.dataset.sk; if(s.has(k)) s.delete(k); else s.add(k); if(s.size) x[q.qid]=[...s]; else delete x[q.qid]; save(); t.setAttribute('aria-pressed', s.has(k)); t.closest('.orow').classList.toggle('struck', s.has(k)); return; }
   if(t.classList.contains('opt')) return pick(t.dataset.k);
   if(t.classList.contains('cell')){ cur = +t.dataset.idx; if(mobileQ.matches) $('side').classList.add('collapsed'); else document.body.classList.remove('gridon'); render(); return window.scrollTo({top:0,behavior:'smooth'}); }
   switch(t.id){
     case 'bCheck': return q && check(q);
     case 'bNext': return go(1);
     case 'bPrev': return go(-1);
-    case 'bRetry': delete store.a[q.qid]; delete pending[q.qid]; save(); return render();
+    case 'bRetry': delete store.a[q.qid]; delete pending[q.qid]; save(); return keepScroll(render);
     case 'bGrid': return showQuestions(view, store, cur, lang, index => go(index - cur));
-    case 'bStar': if(store.f[q.qid]) delete store.f[q.qid]; else store.f[q.qid]=1; save(); return render();
+    case 'bStar': if(store.f[q.qid]) delete store.f[q.qid]; else store.f[q.qid]=1; save(); return keepScroll(render);
     case 'bShuffle': shuffled = !shuffled; t.textContent = shuffled?T('ordered'):T('shuffle'); return applyFilters();
     case 'bClear': {
       const n = clearCount();

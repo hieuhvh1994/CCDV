@@ -67,7 +67,8 @@
   background: #297d87;
   border-color: #297d87;
 }
-#main .strike { padding: 6px; font: 12px var(--exam-font); color: var(--qtx); }
+#main .strike { padding: 6px; font: 12px var(--exam-font); color: var(--qtx); opacity: .5; }
+#main .strike:is(:hover, :focus-visible), #main .orow.struck .strike { opacity: .8; }
 #main .orow:has(.opt:enabled) {
   --option-highlight: color-mix(in srgb, #519bea 13%, var(--card));
   --option-outline: color-mix(in srgb, var(--qtx) 55%, var(--card));
@@ -324,3 +325,60 @@ body:has(.questions-panel[open]) { overflow: hidden; }
 /* Ẩn bảng lưới câu bên cạnh ở mọi màn hình: đã có màn Item Review (nút Review) */
 #side { display: none !important; }
 .wrap { grid-template-columns: 1fr !important; }
+
+/* Điện thoại: bảng Questions vừa khít màn hình, không phải vuốt ngang.
+   Ẩn cột Status vì cột Result đã cho biết câu nào làm rồi. */
+@media (max-width: 600px) {
+  .questions-panel { padding: 14px 8px 10px; }
+  .questions-panel table { min-width: 0; }
+  .questions-scroll { overflow-x: hidden; }
+  .questions-panel :is(th, td):nth-child(5) { display: none; }
+  .questions-panel th { font-size: 11.5px; padding-inline: 2px; }
+  .questions-panel th:first-child { width: 36px; font-size: 0; }
+  .questions-panel th:first-child::before { content: "#"; font-size: 12px; }
+  .questions-panel th:nth-child(3), .questions-panel th:nth-child(4) { width: 48px; }
+  .questions-panel th:nth-child(4) { border-radius: 0 9px 0 0; }
+  .questions-panel tbody button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0 8px;
+    border-block: 7px solid transparent; /* không để lộ dòng chữ thứ 3 */
+    line-height: 1.35;
+    box-sizing: border-box;
+    max-height: calc(2.7em + 14px); /* tối đa 2 dòng */
+  }
+  .questions-panel footer button { padding: 10px 22px; }
+}
+
+/* Dễ phân biệt cho người mù màu đỏ–lục: từ khóa dùng xanh dương thay cho đỏ,
+   đáp án đúng/sai có thêm dấu ✓/✕ nên không phải dựa vào màu. */
+:root { --kw: #0b57b0; }
+:root[data-theme=dark] { --kw: #7db8ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --kw: #7db8ff; } }
+#main mark.kw { text-decoration-color: var(--kw); }
+#main .opt mark.kw, #main .expl .mn .kwo { color: var(--kw); font-weight: 700; }
+#main .expl .mn .kws { text-decoration-color: var(--kw); }
+#main .orow .opt:is(.right, .wrong) .rd {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-top: 0;
+  box-shadow: none;
+  color: var(--card);
+  font: 700 12px/1 Arial, Helvetica, sans-serif;
+}
+#main .orow .opt.right .rd::after { content: "✓"; }
+#main .orow .opt.wrong .rd::after { content: "✕"; }
+#main .orow .opt.right.missed .rd { color: var(--ok); }
+/* Xanh ngọc thay cho xanh lá: người mù màu đỏ–lục vẫn thấy khác nền đỏ */
+#main { --ok: #00707a; --ok-bg: #d5eff5; }
+:root[data-theme=dark] #main { --ok: #3cc9dc; --ok-bg: #0a2e38; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) #main { --ok: #3cc9dc; --ok-bg: #0a2e38; }
+}
+#main .orow .opt.right:not(.missed) .rd, #main .orow .opt.wrong .rd { box-shadow: none; }
+/* Đáp án đúng đã lỡ gạch: vẫn hiện rõ sau khi trả lời */
+#main .orow.struck .opt.right :is(.ot, .k, .otext > .vi) { opacity: 1; }
+/* Giải thích dưới mỗi đáp án: nhạt hơn chữ đáp án, vẫn đủ tương phản để đọc */
+#main .otext .why { color: color-mix(in srgb, var(--qtx) 76%, var(--card)); }
