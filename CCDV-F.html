@@ -600,6 +600,7 @@ aside h2 .tgl{display:none}
 #main .xlogo img{display:block;width:112px;height:auto}
 </style>
 <link rel="stylesheet" href="css/exam-frame.css">
+<script src="js/color-mode.js"></script>
 <script defer src="js/questions.js"></script>
 </head>
 <body>
@@ -621,6 +622,7 @@ aside h2 .tgl{display:none}
       <select id="fStatus" class="qf" aria-label="Lọc theo trạng thái">
         <option value="all" data-i="sAll">Tất cả</option>
         <option value="todo" data-i="sTodo">Chưa làm</option>
+        <option value="done" data-i="sDone">Đã làm</option>
         <option value="bad" data-i="sBad2">Làm sai</option>
         <option value="ok" data-i="sOk2">Làm đúng</option>
         <option value="flag" data-i="sFlag">Đã đánh dấu</option>
@@ -750,7 +752,7 @@ let lang = 'vi';
 try{ lang = localStorage.getItem('ccdv-lang')==='en' ? 'en' : 'vi'; }catch(e){}
 const UI = {
   title:['Ôn tập CCDV-F Claude Certified Developer – Foundations','CCDV-F Practice: Claude Certified Developer – Foundations'], done:['Đã làm','Done'], ok:['Đúng','Correct'], bad:['Sai','Wrong'],
-  sAll:['Tất cả','All'], sTodo:['Chưa làm','Not done'], sBad2:['Làm sai','Incorrect'], sOk2:['Làm đúng','Correct'], sFlag:['Đã đánh dấu','Flagged'], lflag:['Đánh dấu','Flagged'],
+  sAll:['Tất cả','All'], sTodo:['Chưa làm','Not done'], sDone:['Đã làm','Done'], sBad2:['Làm sai','Incorrect'], sOk2:['Làm đúng','Correct'], sFlag:['Đã đánh dấu','Flagged'], lflag:['Đánh dấu','Flagged'],
   bankNew:['Bộ đề mới (v1.1)','New bank (v1.1)'], bankOld:['Bộ đề cũ','Old bank'], hCase:['Tình huống','Scenario'], hQuote:['Trích bài học','From the lesson'],
   allLes:['Mọi bài học (CT mới)','All lessons (new curriculum)'], hNewLes:['Bài học liên quan (chương trình mới)','Related lesson (new curriculum)'],
   allDom:['Mọi chủ đề','All domains'], allSet:['Mọi bộ đề','All sets'], set:['Set','Set'],
@@ -822,14 +824,17 @@ function buildFilters(){
   if(pd) $('fDomain').value = pd; if(ps) $('fSet').value = ps;
 }
 
+// các câu thuộc domain / bài học / bộ đề đang chọn, chưa tính trạng thái
+function inScope(){
+  const d = $('fDomain').value, s = $('fSet').value, nl = $('fLesson').value;
+  return ALL.filter(q => (d==='all' || q.domain.id===d) && (s==='all' || q.setKey===s) && (nl==='all' || q.nl===nl));
+}
+function statusOk(q, st){
+  return st==='all' || (st==='flag' ? !!store.f[q.qid] : st==='done' ? !!store.a[q.qid] : stateOf(q)===st);
+}
 function applyFilters(keepQid){
-  const d = $('fDomain').value, s = $('fSet').value, st = $('fStatus').value, nl = $('fLesson').value;
-  view = ALL.filter(q =>
-    (d==='all' || q.domain.id===d) &&
-    (s==='all' || q.setKey===s) &&
-    (nl==='all' || q.nl===nl) &&
-    (st==='all' || (st==='flag' ? !!store.f[q.qid] : stateOf(q)===st))
-  );
+  const st = $('fStatus').value;
+  view = inScope().filter(q => statusOk(q, st));
   if(shuffled){
     for(let i=view.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [view[i],view[j]]=[view[j],view[i]]; }
   }
@@ -894,6 +899,8 @@ function progSwitch(){ return `<div class="pswitch"><button data-prog="new" clas
 const FLAG_VN='<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#da251d"/><polygon fill="#ff0" points="15,4 16.76,9.42 22.46,9.42 17.85,12.77 19.61,18.19 15,14.84 10.39,18.19 12.15,12.77 7.54,9.42 13.24,9.42"/></svg>';
 const FLAG_US='<svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><g fill="#b22234"><rect width="30" height="1.54"/><rect y="3.08" width="30" height="1.54"/><rect y="6.15" width="30" height="1.54"/><rect y="9.23" width="30" height="1.54"/><rect y="12.3" width="30" height="1.54"/><rect y="15.38" width="30" height="1.54"/><rect y="18.46" width="30" height="1.54"/></g><rect width="12" height="10.8" fill="#3c3b6e"/></svg>';
 function fitSvgText(){
+  const probe = document.createElement('i'); probe.style.color = 'var(--accent)'; $('dBody').append(probe);
+  const accent = getComputedStyle(probe).color; probe.remove();
   document.querySelectorAll('#dBody svg[role=img]').forEach(svg=>{
     try{
       const vb = svg.viewBox.baseVal;
@@ -904,7 +911,10 @@ function fitSvgText(){
         const cx = bb.x+bb.width/2, cy = bb.y+bb.height/2;
         let best = null;
         for(const r of rects){ if(cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h&&(!best||r.w*r.h<best.w*best.h)) best = r; }
-        if(best && best.el.closest('.tone-accent')) tx.style.fill = 'var(--accent-ink)';
+        // chữ trắng chỉ dùng khi thật sự nằm trên ô màu nhấn; nhãn bên cạnh hoặc trên nền nhạt dùng màu chữ thường
+        if(best && best.el.closest('.tone-accent') && getComputedStyle(best.el).fill===accent) tx.style.fill = 'var(--accent-ink)';
+        else if(!short && tx.closest('.tone-accent')) tx.style.fill = 'var(--ink)';
+        else if(best && best.el.matches('.tone-muted') && getComputedStyle(best.el).fill===getComputedStyle(tx).fill) tx.style.fill = 'var(--card)';
         if(short) return;
         const anchor = tx.getAttribute('text-anchor') || getComputedStyle(tx).textAnchor || 'start';
         let avail = Infinity;
@@ -1168,7 +1178,7 @@ function syncLang(){
 }
 function renderQuestion(){
   const main = $('main');
-  if(!view.length){ main.innerHTML = '<div class="card empty">'+T('empty')+'</div>'; return; }
+  if(!view.length){ main.innerHTML = '<div class="card empty">'+T('empty')+'</div><div class="nav"><button class="btn" id="bGrid" type="button" aria-haspopup="dialog">'+T('qlist')+'</button></div>'; return; }
   const q = view[cur];
   const rec = store.a[q.qid];
   const checked = !!rec;
@@ -1191,8 +1201,9 @@ function renderQuestion(){
       if(isAns && okMap[o.key]) why = `<span class="why">${fmt(okMap[o.key])}</span>`;
       else if(!isAns && wrongMap[o.key]) why = `<span class="why">${fmt(wrongMap[o.key])}</span>`;
     } else if(sel.includes(o.key)) cls += ' sel';
-    const struck = (store.x&&store.x[q.qid]||[]).includes(o.key);
-    return `<div class="orow${struck?' struck':''}"><button class="${cls}" data-k="${o.key}" ${checked?'disabled':''}><span class="rd"></span><span class="k">${o.key}.</span><span class="otext"><span class="ot">${fmt(o.text)}</span>${viOn&&q.vi?`<span class="vi">${fmt(q.vi.options[o.key]||'')}</span>`:''}${why}</span></button><button class="strike" type="button" data-sk="${o.key}" title="${T('strike')}" aria-label="${T('strike')} ${o.key}" aria-pressed="${struck}">ab</button></div>`;
+    const picked = sel.includes(o.key); // đáp án đã chọn và đáp án đúng (sau khi trả lời) không hiện gạch
+    const struck = (store.x&&store.x[q.qid]||[]).includes(o.key) && !picked && !(checked && ans.includes(o.key));
+    return `<div class="orow${struck?' struck':''}"><button class="${cls}" data-k="${o.key}" ${checked?'disabled':''}><span class="rd"></span><span class="k">${o.key}.</span><span class="otext"><span class="ot">${fmt(o.text)}</span>${viOn&&q.vi?`<span class="vi">${fmt(q.vi.options[o.key]||'')}</span>`:''}${why}</span></button><button class="strike" type="button" data-sk="${o.key}" title="${T('strike')}" aria-label="${T('strike')} ${o.key}" aria-pressed="${struck}" ${checked||picked?'disabled':''}>ab</button></div>`;
   }).join('');
 
   let panel = '';
@@ -1326,6 +1337,29 @@ function pick(k){
   }
 }
 
+function clearFiltered(){
+  view.forEach(x => { delete store.a[x.qid]; delete pending[x.qid]; });
+  save(); disarmClear(); applyFilters(); window.scrollTo({top:0});
+}
+function resetAll(){
+  store={a:{},f:{}}; pending={}; save(); shuffled=false; ['fDomain','fLesson','fSet','fStatus'].forEach(id=>{$(id).value='all';}); if(studyOn) hideStudy(); syncLang(); applyFilters(); window.scrollTo({top:0});
+}
+// màn Questions (js/questions.js) dùng chung bộ lọc với thanh trên
+function openQuestions(){
+  const ids = ['fDomain','fLesson','fSet'], labels = lang==='en' ? ['Domain','Topic','Set'] : ['Domain','Chủ đề','Set'];
+  showQuestions({
+    language: lang,
+    selects: ids.map((id,i) => ({id, label:labels[i], html:$(id).innerHTML})),
+    read: () => ({questions:view, scope:inScope(), progress:store, current:cur, status:$('fStatus').value, filters:Object.fromEntries(ids.map(id => [id,$(id).value])), shuffled}),
+    matches: statusOk,
+    setFilter: (id, value) => { const keep = view[cur] && view[cur].qid; $(id).value = value; disarmClear(); applyFilters(keep); },
+    shuffle: () => $('bShuffle').click(),
+    clear: clearFiltered,
+    reset: resetAll,
+    open: index => go(index - cur),
+  });
+}
+
 function go(d){
   const n = cur+d;
   if(n<0 || n>=view.length) return;
@@ -1371,16 +1405,15 @@ document.addEventListener('click', e => {
     case 'bNext': return go(1);
     case 'bPrev': return go(-1);
     case 'bRetry': delete store.a[q.qid]; delete pending[q.qid]; save(); return keepScroll(render);
-    case 'bGrid': return showQuestions(view, store, cur, lang, index => go(index - cur));
+    case 'bGrid': return openQuestions();
     case 'bStar': if(store.f[q.qid]) delete store.f[q.qid]; else store.f[q.qid]=1; save(); return keepScroll(render);
     case 'bShuffle': shuffled = !shuffled; t.textContent = shuffled?T('ordered'):T('shuffle'); return applyFilters();
     case 'bClear': {
       const n = clearCount();
       if(!n){ clearTimeout(clearTimer); syncClear(T('clrNone')); clearTimer = setTimeout(disarmClear, 1800); return; }
-      view.forEach(x => { delete store.a[x.qid]; delete pending[x.qid]; });
-      save(); disarmClear(); applyFilters(); window.scrollTo({top:0}); return;
+      return clearFiltered();
     }
-    case 'bReset': store={a:{},f:{}}; pending={}; save(); shuffled=false; ['fDomain','fLesson','fSet','fStatus'].forEach(id=>{$(id).value='all';}); if(studyOn) hideStudy(); syncLang(); applyFilters(); window.scrollTo({top:0}); return;
+    case 'bReset': return resetAll();
   }
 });
 ['fDomain','fLesson','fSet','fStatus'].forEach(id => $(id).addEventListener('change', () => { disarmClear(); applyFilters(); }));

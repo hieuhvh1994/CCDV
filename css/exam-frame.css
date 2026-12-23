@@ -141,15 +141,9 @@ body:has(.questions-panel[open]) { overflow: hidden; }
 .questions-panel tr:has([aria-current]) { background: color-mix(in srgb, #539ada 12%, var(--card)); }
 .questions-panel tbody tr:is(:hover, :focus-within) { background: color-mix(in srgb, #539ada 24%, var(--card)); }
 .questions-panel td:nth-child(3) { font: 700 18px/1 Arial, sans-serif; }
-.questions-panel td.correct { color: #199647; }
+.questions-panel td.correct { color: var(--ok); }
 .questions-panel td.incorrect { color: #e03838; }
 .questions-panel td:nth-child(4) { color: #000; font-weight: 700; }
-:root[data-theme=dark] .questions-panel tbody { background: var(--card); }
-:root[data-theme=dark] .questions-panel td:nth-child(4) { color: #fff; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) .questions-panel tbody { background: var(--card); }
-  :root:not([data-theme=light]) .questions-panel td:nth-child(4) { color: #fff; }
-}
 .questions-panel footer { padding-top: 10px; }
 .questions-panel footer button {
   background: var(--card); color: inherit; border: 1px solid currentColor;
@@ -295,16 +289,10 @@ body:has(.questions-panel[open]) { overflow: hidden; }
   body:not(.studying) .hrow .bswitch { margin-block: 0; }
   .hrow .stat { gap: 8px; font-size: 13px; }
   .hrow .bar { flex-basis: 60px; min-width: 40px; height: 5px; }
-  .hrow .bswitch button, .hrow > #bFilt, .hrow .filters .btn {
+  .hrow .bswitch button, .hrow .filters .btn {
     font-size: 13px;
     padding: 6px 9px;
   }
-  body:not(.studying) .hrow > #bFilt { display: inline-flex; }
-  body:not(.studying) header:not(.fopen) .hrow .filters { display: contents; }
-  body:not(.studying) header:not(.fopen) .filters > :not(#bVi) { display: none; }
-  body:not(.studying) header.fopen .filters { width: 100%; margin: 2px 0 0; }
-  body:not(.studying) header.fopen .filters select { min-width: 0; max-width: 100%; }
-  header.fopen #bFilt { background: var(--ql); }
 }
 @media (601px <= width <= 900px) {
   body:not(.studying) .hrow > h1, .hrow .bar { display: none; }
@@ -322,8 +310,12 @@ body:has(.questions-panel[open]) { overflow: hidden; }
 
 
 
-/* Ẩn bảng lưới câu bên cạnh ở mọi màn hình: đã có màn Item Review (nút Review) */
+/* Ẩn bảng lưới câu bên cạnh ở mọi màn hình: đã có màn Questions */
 #side { display: none !important; }
+/* Filters live on the Questions screen; these controls stay in the page only to hold the state. */
+#bFilt, .filters > :not(#bVi) { display: none !important; }
+body:not(.studying) .hrow .filters { display: contents; }
+@media (min-width: 601px) { body:not(.studying) .hrow .bswitch { margin-block: 0; } }
 .wrap { grid-template-columns: 1fr !important; }
 
 /* Điện thoại: bảng Questions vừa khít màn hình, không phải vuốt ngang.
@@ -353,8 +345,6 @@ body:has(.questions-panel[open]) { overflow: hidden; }
 /* Dễ phân biệt cho người mù màu đỏ–lục: từ khóa dùng xanh dương thay cho đỏ,
    đáp án đúng/sai có thêm dấu ✓/✕ nên không phải dựa vào màu. */
 :root { --kw: #0b57b0; }
-:root[data-theme=dark] { --kw: #7db8ff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --kw: #7db8ff; } }
 #main mark.kw { text-decoration-color: var(--kw); }
 #main .opt mark.kw, #main .expl .mn .kwo { color: var(--kw); font-weight: 700; }
 #main .expl .mn .kws { text-decoration-color: var(--kw); }
@@ -371,14 +361,181 @@ body:has(.questions-panel[open]) { overflow: hidden; }
 #main .orow .opt.right .rd::after { content: "✓"; }
 #main .orow .opt.wrong .rd::after { content: "✕"; }
 #main .orow .opt.right.missed .rd { color: var(--ok); }
-/* Xanh ngọc thay cho xanh lá: người mù màu đỏ–lục vẫn thấy khác nền đỏ */
-#main { --ok: #00707a; --ok-bg: #d5eff5; }
-:root[data-theme=dark] #main { --ok: #3cc9dc; --ok-bg: #0a2e38; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) #main { --ok: #3cc9dc; --ok-bg: #0a2e38; }
-}
 #main .orow .opt.right:not(.missed) .rd, #main .orow .opt.wrong .rd { box-shadow: none; }
-/* Đáp án đúng đã lỡ gạch: vẫn hiện rõ sau khi trả lời */
-#main .orow.struck .opt.right :is(.ot, .k, .otext > .vi) { opacity: 1; }
 /* Giải thích dưới mỗi đáp án: nhạt hơn chữ đáp án, vẫn đủ tương phản để đọc */
 #main .otext .why { color: color-mix(in srgb, var(--qtx) 76%, var(--card)); }
+/* Bài học liên quan: nổi bật như một liên kết bấm được */
+#main .expl .lref .btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--kw);
+  background: color-mix(in srgb, var(--kw) 9%, var(--card));
+  border-color: color-mix(in srgb, var(--kw) 45%, var(--card));
+}
+#main .expl .lref .btn::after { content: "›"; margin-left: auto; font-size: 1.4em; line-height: 1; }
+#main .expl .lref .btn:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--kw) 17%, var(--card));
+  border-color: var(--kw);
+}
+#main .expl .lref blockquote { border-left-color: color-mix(in srgb, var(--kw) 45%, var(--card)); }
+/* Đã trả lời: khóa nút gạch */
+#main .orow .strike:disabled { opacity: .22; color: var(--qtx); background: none; cursor: default; }
+/* Khung đề thi và bảng Questions luôn nền sáng như app thi, kể cả khi trang dùng theme tối.
+   --ok là xanh ngọc thay cho xanh lá: người mù màu đỏ–lục vẫn thấy khác nền đỏ. */
+#main, .questions-panel {
+  color-scheme: light;
+  --bg: #f6f5f1; --card: #fff; --ink: #1f1d1a; --muted: #6b665e; --line: #e3e0d8;
+  --accent: #c4623a; --accent-ink: #fff;
+  --ok: #00707a; --ok-bg: #d5eff5; --bad: #b3392f; --bad-bg: #fbe9e7;
+  --sel: #fff3ec; --code: #f0ede6; --warn: #8a5a00; --warn-bg: #fff5db;
+  --qx: #3f3f3f; --qx2: #2b2b2b; --qv: #8a8a8a; --ql: #d9d9d9; --qk: #8a8a8a; --qd: #bdbdbd;
+  --qsh: rgb(0 0 0 / 32%); --qsel: #1f6fb2; --qbtn: #4a4a4a; --qbtx: #fff;
+  --qbg: #f1f1f1; --qfr: #cfcfcf; --qdv: #9d9d9d; --qtx: #363636;
+}
+#main { color: var(--ink); }
+/* Màn Questions: thống kê và bộ lọc */
+.questions-panel [hidden] { display: none; }
+.questions-panel > p { margin-bottom: 8px; }
+.questions-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; margin-bottom: 10px; }
+.questions-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.questions-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--qk);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.questions-toggle svg { flex: none; }
+.questions-toggle[aria-expanded=true] svg { fill: currentColor; }
+.questions-toggle:hover { border-color: var(--qtx); }
+.questions-toggle.active { border-color: #042c44; box-shadow: 0 0 0 1px #042c44; font-weight: 700; }
+.questions-stats .correct { color: var(--ok); }
+.questions-stats .incorrect { color: var(--bad); }
+.questions-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.questions-filters button {
+  padding: 6px 13px;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--qk);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.questions-filters button:hover { border-color: var(--qtx); }
+.questions-filters button[aria-pressed=true] { background: #042c44; border-color: #042c44; color: #fff; font-weight: 700; }
+.questions-empty { padding: 40px 10px; text-align: center; color: var(--muted); }
+@media (max-width: 600px) {
+  .questions-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .questions-filters button { padding: 9px 8px; }
+}
+.questions-tools { margin-bottom: 10px; }
+.questions-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 8px; }
+.questions-selects span { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 700; }
+.questions-selects select {
+  width: 100%;
+  padding: 7px 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--qk);
+  border-radius: 6px;
+}
+.questions-selects select.active { border-color: #042c44; box-shadow: 0 0 0 1px #042c44; font-weight: 700; }
+.questions-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.questions-actions button {
+  padding: 6px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--qfr);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.questions-actions button:hover:enabled { border-color: var(--qtx); }
+.questions-actions button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 600px) {
+  .questions-toggle { width: 100%; padding: 9px 11px; text-align: left; }
+  .questions-tools { border: 1px solid var(--qfr); border-radius: 8px; padding: 10px; }
+  .questions-selects { grid-template-columns: minmax(0, 1fr); }
+  .questions-selects label { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; }
+  .questions-selects span { margin: 0; }
+  .questions-selects select { font-size: 16px; } /* iOS zooms in on smaller controls */
+  .questions-actions button { padding: 9px 11px; }
+  .questions-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .questions-filters button { padding: 8px 4px; font-size: 12.5px; }
+}
+
+/* Chế độ màu (nút răng cưa, js/color-mode.js). Khung đề thi luôn dùng bộ màu sáng;
+   bộ màu tối chỉ cho phần còn lại của trang. Dấu ✓/✕ luôn có ở mọi chế độ. */
+/* Bình thường (mặc định): xanh lá / đỏ, từ khóa đỏ */
+[data-cvd=normal], [data-cvd=normal] :is(#main, .questions-panel) { --ok: #2f7d4f; --ok-bg: #e6f4ea; --bad: #b3392f; --bad-bg: #fbe9e7; --kw: #b3392f; }
+:root[data-cvd=normal][data-theme=dark] { --ok: #4ade80; --ok-bg: #0f2a1d; --bad: #f87171; --bad-bg: #3b1618; }
+@media (prefers-color-scheme: dark) { :root[data-cvd=normal]:not([data-theme=light]) { --ok: #4ade80; --ok-bg: #0f2a1d; --bad: #f87171; --bad-bg: #3b1618; } }
+/* Mù màu đỏ–lục: đúng = xanh ngọc, từ khóa = xanh dương */
+[data-cvd=redgreen], [data-cvd=redgreen] :is(#main, .questions-panel) { --ok: #00707a; --ok-bg: #d5eff5; --bad: #b3392f; --bad-bg: #fbe9e7; --kw: #0b57b0; }
+:root[data-cvd=redgreen][data-theme=dark] { --ok: #4cc9d9; --ok-bg: #0c2b31; --bad: #f87171; --bad-bg: #3b1618; }
+@media (prefers-color-scheme: dark) { :root[data-cvd=redgreen]:not([data-theme=light]) { --ok: #4cc9d9; --ok-bg: #0c2b31; --bad: #f87171; --bad-bg: #3b1618; } }
+/* Mù màu xanh–vàng: xanh ngọc và xanh dương trông như nhau, nên mẹo nhớ đổi sang tím */
+[data-cvd=tritan], [data-cvd=tritan] :is(#main, .questions-panel) { --ok: #00707a; --ok-bg: #cfeef0; --bad: #b3392f; --bad-bg: #fde3e0; --kw: #6a1b9a; }
+:root[data-cvd=tritan][data-theme=dark] { --ok: #4cc9d9; --ok-bg: #0c2b31; --bad: #ff7b72; --bad-bg: #421517; }
+@media (prefers-color-scheme: dark) { :root[data-cvd=tritan]:not([data-theme=light]) { --ok: #4cc9d9; --ok-bg: #0c2b31; --bad: #ff7b72; --bad-bg: #421517; } }
+/* Đơn sắc: đúng = nền xám, viền liền đậm; sai = nền trắng, viền đứt */
+[data-cvd=mono], [data-cvd=mono] :is(#main, .questions-panel) { --ok: #111; --ok-bg: #dcdcdc; --bad: #595959; --bad-bg: #fff; --kw: #000; --warn: #333; --warn-bg: #f3f3f3; }
+:root[data-cvd=mono][data-theme=dark] { --ok: #f5f5f5; --ok-bg: #3d3d3d; --bad: #b8b8b8; --bad-bg: #141414; --warn: #ddd; --warn-bg: #262626; }
+@media (prefers-color-scheme: dark) { :root[data-cvd=mono]:not([data-theme=light]) { --ok: #f5f5f5; --ok-bg: #3d3d3d; --bad: #b8b8b8; --bad-bg: #141414; --warn: #ddd; --warn-bg: #262626; } }
+:root[data-cvd=mono], :root[data-cvd=mono] .questions-panel { filter: grayscale(1); }
+[data-cvd=mono] #main .orow .opt.right { border-style: solid; box-shadow: inset 0 0 0 1px var(--ok); }
+[data-cvd=mono] #main .orow .opt.right .ot { font-weight: 700; }
+[data-cvd=mono] #main .orow .opt.wrong { border-style: dashed; }
+[data-cvd=mono] :is(.co.trap, .lcallout-bay-de, .ldtone-bad, .verdict.bad) { border-style: dashed; }
+[data-cvd=mono] .newc svg .tone-bad :is(rect, polygon) { stroke-dasharray: 5 3; }
+
+.colorsel { position: relative; }
+.colormenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  width: 310px;
+  max-width: calc(100vw - 20px);
+  margin: 0;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+.colormenu[hidden] { display: none; }
+.colormenu legend { float: left; width: 100%; padding: 4px 8px 6px; font-size: 13px; font-weight: 700; }
+.colormenu label { clear: both; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; }
+.colormenu label:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.colormenu label:has(:checked) { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.colormenu input { flex: none; margin: 0; accent-color: var(--ink); }
+.colorname { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+.colorname b, .colorname small { display: block; }
+.colorname small { font-size: 12px; color: var(--muted); }
+.swatch { flex: none; display: flex; gap: 3px; padding: 3px; background: #fff; border-radius: 6px; }
+.swatch i { width: 24px; height: 24px; display: grid; place-items: center; font: 700 12px/1 Arial, Helvetica, sans-serif; border: 1px solid; border-radius: 4px; }
+.swatch .ok { color: var(--ok); background: var(--ok-bg); }
+.swatch .bad { color: var(--bad); background: var(--bad-bg); }
+.swatch .kw { color: var(--kw); border-color: transparent; text-decoration: underline; }
+.swatch[data-cvd=mono] .bad { border-style: dashed; }
+@media (max-width: 600px) { .colormenu { right: -42px; } }
+/* Khung thông báo đầu trang giữ màu xanh lá: chỉ để trang trí, không mang nghĩa đúng/sai */
+[data-cvd=redgreen] .updi { --ok: #2f7d4f; --ok-bg: #e6f4ea; }
+:root[data-cvd=redgreen][data-theme=dark] .updi { --ok: #4ade80; --ok-bg: #0f2a1d; }
+@media (prefers-color-scheme: dark) { :root[data-cvd=redgreen]:not([data-theme=light]) .updi { --ok: #4ade80; --ok-bg: #0f2a1d; } }
+[data-cvd=tritan] #main .expl { --review-accent: var(--kw); }
+/* Bình thường: từ khóa đỏ, nhưng nút bài học liên quan vẫn xanh dương để không giống báo lỗi */
+[data-cvd=normal] #main .expl .lref { --kw: #0b57b0; }
