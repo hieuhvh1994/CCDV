@@ -8,13 +8,16 @@
   const root = document.documentElement;
   const modes = [
     ['normal', ['Bình thường', 'Standard'],
-      ['Mắt nhìn màu bình thường', 'Typical colour vision']],
+      ['Mắt nhìn màu bình thường', 'Typical colour vision'], ''],
     ['redgreen', ['Đỏ–lục', 'Red–green'],
-      ['Mù màu đỏ–lục (phổ biến nhất)', 'Red–green colour blindness (most common)']],
+      ['Mù màu đỏ–lục (phổ biến nhất)', 'Red–green colour blindness (most common)'],
+      'Deuteranomaly, Deuteranopia, Protanomaly, Protanopia'],
     ['tritan', ['Xanh–vàng', 'Blue–yellow'],
-      ['Mù màu xanh dương–vàng', 'Blue–yellow colour blindness']],
+      ['Mù màu xanh dương–vàng', 'Blue–yellow colour blindness'],
+      'Tritanomaly, Tritanopia'],
     ['mono', ['Đơn sắc', 'Monochrome'],
-      ['Mù màu hoàn toàn, tương phản cao', 'Total colour blindness, high contrast']],
+      ['Mù màu hoàn toàn, tương phản cao', 'Total colour blindness, high contrast'],
+      'Achromatopsia'],
   ];
   const text = pair => pair[root.lang === 'en' ? 1 : 0];
 
@@ -31,10 +34,10 @@
       </button>
       <fieldset class="colormenu" id="colorMenu" hidden>
         <legend></legend>
-        ${modes.map(([id]) => `
+        ${modes.map(([id, , , types]) => `
         <label>
           <input type="radio" name="color-mode" value="${id}">
-          <span class="colorname"><b></b><small></small></span>
+          <span class="colorname"><b></b><small></small>${types && `<small class="cvdtypes" lang="en">${types}</small>`}</span>
           <span class="swatch" data-cvd="${id}" aria-hidden="true"><i class="ok">✓</i><i class="bad">✕</i><i class="kw">Aa</i></span>
         </label>`).join('')}
       </fieldset>`;
